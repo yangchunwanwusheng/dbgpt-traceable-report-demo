@@ -1,0 +1,15 @@
+node_modules/
+dist/
+docs/*.png
+!docs/preview.png
+docs/email-draft.md
+docs/demo-guide.md
+docs/design-comparison.md
+.playwright-cli/
+.vite/
+coverage/
+artifacts/
+*.tsbuildinfo
+vite.config.js
+vite.config.d.ts
+*.log
