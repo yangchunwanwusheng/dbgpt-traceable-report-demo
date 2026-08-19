@@ -99,11 +99,11 @@ export default function App() {
   const isFresh = report.state === 'fresh';
 
   return (
-    <ConfigProvider theme={{ token: { colorPrimary: '#0069fe', colorSuccess: '#52c41a', colorWarning: '#faad14', borderRadius: 8, fontFamily: '"Josefin Sans", "Noto Sans SC", sans-serif' } }}>
+    <ConfigProvider theme={{ token: { colorPrimary: '#0069fe', colorSuccess: '#0e7f52', colorWarning: '#faad14', borderRadius: 8, fontFamily: 'Inter, "PingFang SC", "Microsoft YaHei", sans-serif' } }}>
       {contextHolder}
       <div className='workspace-shell'>
         <DbGptSider />
-        <section className='workspace-main'>
+        <main className='workspace-main'>
           <header className='workspace-topbar'><ProductNav /></header>
           <header className='task-topbar'>
             <div className='task-heading'><strong>复购与退款分析</strong><span><CheckCircleFilled /> 已完成</span></div>
@@ -116,12 +116,12 @@ export default function App() {
           </header>
           <div className='workspace-grid'>
             <AnalysisProcess selectedId={selectedEvidenceId} locatedStepId={locatedStepId} onOpen={openEvidence} />
-            <section className='report-workspace'>
+            <section className='report-workspace' aria-label='报告正文'>
               <ProfessionalReport report={report} selectedEvidenceId={selectedEvidenceId} onOpenEvidence={openEvidence} onPreviewImpact={() => setImpactOpen(true)} />
             </section>
             <TraceEvidencePanel evidence={selectedEvidence} evidences={report.evidences} onSelect={openEvidence} onLocate={locateEvidence} />
           </div>
-        </section>
+        </main>
       </div>
 
       <Modal

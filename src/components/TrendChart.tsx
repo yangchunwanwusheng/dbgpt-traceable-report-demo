@@ -30,7 +30,11 @@ export function TrendChart({ points }: TrendChartProps) {
 
   return (
     <div className='trend-chart'>
-      <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role='img' aria-label='近七日 GMV 趋势图'>
+      <div className='trend-chart__legend' aria-hidden='true'>
+        <span><i />本周</span>
+        <span className='is-prev'><i />上周</span>
+      </div>
+      <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role='img' aria-label='近七日 GMV 趋势图：实线为本周，虚线为上周同期'>
         <defs>
           <linearGradient id='area-blue' x1='0' y1='0' x2='0' y2='1'>
             <stop offset='0%' stopColor='#0069fe' stopOpacity='0.23' />
