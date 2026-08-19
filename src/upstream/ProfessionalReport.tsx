@@ -6,7 +6,7 @@
 import { BarChartOutlined, CheckCircleFilled, ExportOutlined, FileTextOutlined, WarningFilled } from '@ant-design/icons';
 import { Card, Statistic, Tag } from 'antd';
 import { TrendChart } from '../components/TrendChart';
-import { refreshedReport } from '../data/report';
+import { initialReport } from '../data/report';
 import type { MetricBlock, TraceableReport } from '../types/report';
 
 const citationNumber: Record<string, number> = { 'sql-gmv': 1, 'sql-trend': 2, 'py-growth': 3, 'sql-repeat': 4, 'py-refund-risk': 5, 'sql-refund': 6, 'artifact-report': 7 };
@@ -35,17 +35,21 @@ export function ProfessionalReport({ report, selectedEvidenceId, onOpenEvidence,
   const orders = blocks.find(block => block.id === 'metric-orders');
   const refund = blocks.find(block => block.id === 'metric-refund');
   const chart = blocks.find(block => block.id === 'chart-gmv');
-  const isUpdated = report.generatedAt === refreshedReport.generatedAt && report.state === 'fresh';
+  const isUpdated = report.state === 'fresh' && report.generatedAt !== initialReport.generatedAt;
+  const updatedTime = report.generatedAt.slice(11, 16);
+  const gmvText = gmv?.type === 'metric' ? gmv.displayValue.replace('¥ ', '¥') : '—';
+  const ordersText = orders?.type === 'metric' ? orders.displayValue : '—';
+  const refundText = refund?.type === 'metric' ? refund.displayValue : '—';
 
   return <div className='professional-report'>
-    <header className='native-report-title'><h1>{report.title}</h1><p>orders_daily <span>·</span> 2026/08/08—2026/08/14 <span>·</span> 最近更新 {isUpdated ? '14:38' : '10:41'}</p></header>
+    <header className='native-report-title'><h1>{report.title}</h1><p>orders_daily <span>·</span> {report.subtitle.split(' · ').pop()} <span>·</span> 最近更新 {updatedTime}</p></header>
 
-    {report.state === 'stale' && <div className='native-change-banner' role='status'><div><WarningFilled /><span><b>orders_daily</b> 在 10:42 更新 · 3 个区块受影响</span></div><button type='button' onClick={onPreviewImpact}>查看影响范围 ›</button></div>}
+    {report.state === 'stale' && <div className='native-change-banner' role='status'><div><WarningFilled /><span><b>orders_daily</b> 在 14:35 更新 · 3 个区块受影响</span></div><button type='button' onClick={onPreviewImpact}>查看影响范围 ›</button></div>}
     {report.state === 'refreshing' && <div className='native-change-banner is-loading' role='status'><div><BarChartOutlined /><span><b>正在刷新受影响内容</b>，退款相关内容保持不变</span></div><Tag color='processing'>2 / 3</Tag></div>}
     {isUpdated && <div className='native-change-banner is-success' role='status'><div><CheckCircleFilled /><span><b>刷新完成</b>，3 个区块已更新，其余内容保持不变</span></div></div>}
 
     <Card size='small' className='native-summary-card' title={<span><FileTextOutlined />执行摘要</span>} extra={<TraceLink evidenceId='artifact-report' selectedId={selectedEvidenceId} onOpen={onOpenEvidence} />}>
-      本周 GMV 为 <b>{isUpdated ? '¥1,302,180' : '¥1,286,430'}</b>，环比增长 12.4%<Citation evidenceId='sql-gmv' selectedId={selectedEvidenceId} onOpen={onOpenEvidence} /><Citation evidenceId='py-growth' selectedId={selectedEvidenceId} onOpen={onOpenEvidence} />；支付订单 {isUpdated ? '18,603' : '18,427'} 单，环比增长 8.7%<Citation evidenceId='sql-gmv' selectedId={selectedEvidenceId} onOpen={onOpenEvidence} /><Citation evidenceId='py-growth' selectedId={selectedEvidenceId} onOpen={onOpenEvidence} />，其中会员复购表现更明显<Citation evidenceId='sql-repeat' selectedId={selectedEvidenceId} onOpen={onOpenEvidence} />；退款率 2.31%，物流延迟订单的退款风险显著更高<Citation evidenceId='py-refund-risk' selectedId={selectedEvidenceId} onOpen={onOpenEvidence} /><Citation evidenceId='sql-refund' selectedId={selectedEvidenceId} onOpen={onOpenEvidence} />。
+      本周 GMV 为 <b>{gmvText}</b>，环比增长 {gmv?.type === 'metric' ? gmv.delta : '—'}%<Citation evidenceId='sql-gmv' selectedId={selectedEvidenceId} onOpen={onOpenEvidence} /><Citation evidenceId='py-growth' selectedId={selectedEvidenceId} onOpen={onOpenEvidence} />；支付订单 {ordersText} 单，环比增长 {orders?.type === 'metric' ? orders.delta : '—'}%<Citation evidenceId='sql-gmv' selectedId={selectedEvidenceId} onOpen={onOpenEvidence} /><Citation evidenceId='py-growth' selectedId={selectedEvidenceId} onOpen={onOpenEvidence} />，其中会员复购表现更明显<Citation evidenceId='sql-repeat' selectedId={selectedEvidenceId} onOpen={onOpenEvidence} />；退款率 {refundText}，物流延迟订单的退款风险显著更高<Citation evidenceId='py-refund-risk' selectedId={selectedEvidenceId} onOpen={onOpenEvidence} /><Citation evidenceId='sql-refund' selectedId={selectedEvidenceId} onOpen={onOpenEvidence} />。
     </Card>
 
     <div className='native-metrics-grid'>
